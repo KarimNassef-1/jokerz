@@ -13,6 +13,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ recipient: mapping[session.name] });
   } catch (error) {
     console.error("Assignment lookup failed:", error);
-    return res.status(503).json({ error: "The Secret Santa draw is not configured yet. Please contact the organizer." });
+    return res.status(503).json({ error: "The Secret Santa draw is not ready yet. Please ask the event host for help." });
   }
 }

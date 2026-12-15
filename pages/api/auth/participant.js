@@ -22,6 +22,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ authenticated: true, drawPublished: true });
   } catch (error) {
     console.error("Participant authentication failed:", error);
-    return res.status(503).json({ error: "Secret Santa sign-in is not configured yet. Please contact the organizer." });
+    return res.status(503).json({ error: "The Secret Santa setup is incomplete. Please ask the event host for help." });
   }
 }
