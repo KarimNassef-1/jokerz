@@ -6,7 +6,6 @@ export default function Admin() {
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const [data, setData] = useState(null);
-  const [busy, setBusy] = useState(false);
 
   async function checkSession() {
     const response = await fetch("/api/me");
@@ -21,7 +20,9 @@ export default function Admin() {
 
   async function loadStatus() {
     const response = await fetch("/api/admin/status");
-    if (response.ok) setData(await response.json());
+    const result = await response.json();
+    if (response.ok) setData(result);
+    else setError(result.error || "Unable to load the fixed draw.");
   }
 
   useEffect(() => {
@@ -43,27 +44,6 @@ export default function Admin() {
     const result = await response.json();
     if (!response.ok) setError(result.error);
     else setAuthenticated(true);
-  }
-
-  async function generate() {
-    setBusy(true);
-    setError("");
-    const response = await fetch("/api/admin/generate", { method: "POST" });
-    const result = await response.json();
-    if (!response.ok) setError(result.error);
-    await loadStatus();
-    setBusy(false);
-  }
-
-  async function publish() {
-    if (!window.confirm("Are you sure you want to publish the Secret Santa draw? Once published, assignments cannot be changed.")) return;
-    setBusy(true);
-    setError("");
-    const response = await fetch("/api/admin/publish", { method: "POST" });
-    const result = await response.json();
-    if (!response.ok) setError(result.error);
-    await loadStatus();
-    setBusy(false);
   }
 
   async function logout() {
@@ -92,7 +72,7 @@ export default function Admin() {
     );
   }
 
-  const statusLabel = data?.status === "published" ? "Published" : data?.status === "draft" ? "Draft generated" : "Not generated";
+  const statusLabel = data?.status === "published" ? "Published" : "Not configured";
 
   return (
     <main className="dashboard">
@@ -107,15 +87,11 @@ export default function Admin() {
             <article><span>{data.participantCount}</span><small>Participants</small></article>
             <article><span>{statusLabel}</span><small>Draw status</small></article>
             <article><span>{data.assignmentCount}</span><small>Assignments</small></article>
-            <article><span>{data.participants.filter((p) => p.last_login).length}</span><small>Logged in</small></article>
+            <article><span>Fixed</span><small>Draw mode</small></article>
           </section>
-          <section className="dashboard-actions">
-            <button className="primary-button" onClick={generate} disabled={busy || data.status === "published"}>
-              {busy ? "WORKING..." : "GENERATE DRAW"}
-            </button>
-            <button className="publish-button" onClick={publish} disabled={busy || data.status !== "draft" || data.status === "published"}>
-              PUBLISH DRAW
-            </button>
+          <section className="dashboard-section fixed-draw-note">
+            <h2>Fixed, published draw</h2>
+            <p>This draw is read-only. For privacy, its assignments and PIN hashes are stored in Vercel environment variables, not in the public repository. Draw generation, reset, and login tracking are not available without persistent storage.</p>
           </section>
           {data.assignments.length > 0 && (
             <section className="dashboard-section">
@@ -141,21 +117,6 @@ export default function Admin() {
               </div>
             </section>
           )}
-          <section className="dashboard-section">
-            <h2>Participant login activity</h2>
-            <div className="table-wrap">
-              <table>
-                <thead><tr><th>Participant</th><th>Status</th><th>Login count</th></tr></thead>
-                <tbody>{data.participants.map((participant) => (
-                  <tr key={participant.id}>
-                    <td>{participant.name}</td>
-                    <td>{participant.last_login ? "Logged in" : "Not yet"}</td>
-                    <td>{participant.login_count}</td>
-                  </tr>
-                ))}</tbody>
-              </table>
-            </div>
-          </section>
         </>
       )}
     </main>
