@@ -17,13 +17,6 @@ export default function Reveal() {
         if (!me.ok) return router.replace("/login");
         const meData = await me.json();
         setName(meData.name);
-        const assignment = await fetch("/api/assignment");
-        if (!assignment.ok) {
-          const data = await assignment.json();
-          throw new Error(data.error || "Unable to load your mission.");
-        }
-        const data = await assignment.json();
-        setRecipient(data.recipient);
       } catch (err) {
         setError(err.message);
       }
@@ -31,12 +24,25 @@ export default function Reveal() {
     load();
   }, [router]);
 
-  function openGift() {
+  async function openGift() {
+    setError("");
     setOpening(true);
-    window.setTimeout(() => setStage(3), 900);
+    try {
+      const [response] = await Promise.all([
+        fetch("/api/assignment", { method: "POST" }),
+        new Promise((resolve) => window.setTimeout(resolve, 900)),
+      ]);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to reveal your mission.");
+      setRecipient(data.recipient);
+      setStage(3);
+    } catch (err) {
+      setError(err.message);
+      setOpening(false);
+    }
   }
 
-  if (error) {
+  if (error && !name) {
     return (
       <main className="christmas-page reveal-page">
         <ChristmasAmbience />
@@ -66,6 +72,7 @@ export default function Reveal() {
               <div className="gift-body"><span /></div>
             </div>
             <p className="mission-copy">Somewhere in the Jokerz team, there's someone waiting for a special Christmas surprise.</p>
+            {error && <div className="error-message" role="alert">{error}</div>}
             <button className="primary-button" onClick={openGift} disabled={opening}>OPEN MY GIFT</button>
           </>
         )}

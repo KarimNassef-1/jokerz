@@ -369,10 +369,13 @@ button { cursor: pointer; }
 }
 .dashboard-header {
   display:flex;align-items:center;justify-content:space-between;
+  gap:20px;
   max-width:1180px;margin:0 auto 24px;padding:18px 24px;
   color:var(--snow);background:var(--deep-green);border-radius:14px;
 }
 .dashboard-header h1 { margin:4px 0 0;font-family:Georgia,serif; }
+.dashboard-header p { margin:8px 0 0;color:rgba(255,253,247,.72);font-size:13px; }
+.dashboard-header .eyebrow { color:var(--gold);font-size:10px; }
 .outline-button { background:transparent;border:1px solid rgba(255,255,255,.3);box-shadow:none;min-height:42px; }
 .stats-grid {
   max-width:1180px;margin:0 auto 18px;
@@ -444,7 +447,7 @@ th { color:#777;font-size:11px;text-transform:uppercase;letter-spacing:1px; }
   .reveal-card h1 { font-size:38px; }
   .mission-copy,.reveal-subtitle,.final-copy { font-size:17px; }
   .dashboard { padding:12px; }
-  .dashboard-header { padding:14px; }
+  .dashboard-header { align-items:flex-start;flex-direction:column;padding:14px; }
   .dashboard-header h1 { font-size:22px; }
   .stats-grid { grid-template-columns:repeat(2,1fr); }
   .dashboard-actions { flex-direction:column; }
