@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildRevealStatus } from "../lib/dashboard.js";
 import { PARTICIPANTS } from "../lib/data.js";
+import { normalizePrivateKey } from "../lib/firebase.js";
 
 test("dashboard starts with no revealed assignments", () => {
   const rows = buildRevealStatus([]);
@@ -22,4 +23,9 @@ test("dashboard reports only recorded giver and recipient names", () => {
   assert.deepEqual(giver, { name: "Mai salah", drew: "Yomna", drawnBy: [] });
   assert.deepEqual(recipient, { name: "Yomna", drew: null, drawnBy: ["Mai salah"] });
   assert.deepEqual(notYetRevealed, { name: "Merna Mohamed", drew: null, drawnBy: [] });
+});
+
+test("normalizes escaped service-account PEM line breaks", () => {
+  assert.equal(normalizePrivateKey("-----BEGIN PRIVATE KEY-----\\nkey-data\\n-----END PRIVATE KEY-----"), "-----BEGIN PRIVATE KEY-----\nkey-data\n-----END PRIVATE KEY-----");
+  assert.equal(normalizePrivateKey("-----BEGIN PRIVATE KEY-----\nkey-data\n-----END PRIVATE KEY-----"), "-----BEGIN PRIVATE KEY-----\nkey-data\n-----END PRIVATE KEY-----");
 });
