@@ -105,30 +105,58 @@ export default function Dashboard() {
     );
   }
 
+  const revealedCount = participants.filter((participant) => participant.drew).length;
+  const pendingCount = participants.length - revealedCount;
+
   return (
-    <main className="dashboard">
+    <main className="dashboard christmas-dashboard">
+      <ChristmasAmbience />
       <header className="dashboard-header">
-        <div>
-          <p className="eyebrow">KIDZANIA · JOKERZ</p>
-          <h1>Live Secret Santa Status</h1>
-          <p>Only gifts opened by participants appear here. Updates every 5 seconds.</p>
+        <div className="dashboard-brand">
+          <img className="christmas-logo dashboard-logo" src="/kidzania-christmas-logo.png" alt="KidZania Christmas" />
+          <div>
+            <p className="eyebrow">KIDZANIA · JOKERZ</p>
+            <h1>Live Draw Status</h1>
+            <p>Only gifts opened by participants appear here. Updates every 5 seconds.</p>
+          </div>
         </div>
         <button className="outline-button" type="button" onClick={signOut}>SIGN OUT</button>
       </header>
       {error && <div className="error-message dashboard-error" role="alert">{error} Displayed results may be out of date.</div>}
+      <section className="dashboard-summary" aria-label="Reveal summary">
+        <article>
+          <span className="summary-icon">✦</span>
+          <div><strong>{participants.length}</strong><small>Participants</small></div>
+        </article>
+        <article className="summary-revealed">
+          <span className="summary-icon">🎁</span>
+          <div><strong>{revealedCount}</strong><small>Gifts opened</small></div>
+        </article>
+        <article>
+          <span className="summary-icon">❄</span>
+          <div><strong>{pendingCount}</strong><small>Still waiting</small></div>
+        </article>
+      </section>
       <section className="dashboard-section">
-        <h2>Participant status</h2>
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">THE CHRISTMAS DRAW</p>
+            <h2>Participant status</h2>
+          </div>
+          <span className="live-badge"><i /> LIVE</span>
+        </div>
         <div className="table-wrap">
           <table aria-live="polite">
             <thead>
-              <tr><th>Participant</th><th>Draws</th><th>Drawn by</th></tr>
+              <tr><th>Participant</th><th>Draw</th><th>Received from</th><th>Status</th></tr>
             </thead>
             <tbody>
               {participants.map((participant) => (
                 <tr key={participant.name}>
-                  <td>{participant.name}</td>
-                  <td>{participant.drew || "Not revealed yet"}</td>
-                  <td>{participant.drawnBy.length ? participant.drawnBy.join(", ") : "Not drawn yet"}</td>
+                  <td className="participant-name"><span className="name-ornament" aria-hidden="true">✦</span>{participant.name}</td>
+                  <td><span className={participant.drew ? "draw-value revealed" : "draw-value pending"}>{participant.drew || "Waiting..."}</span></td>
+                  <td><span className={participant.drawnBy.length ? "draw-value revealed" : "draw-value pending"}>{participant.drawnBy.length ? participant.drawnBy.join(", ") : "Waiting..."}</span></td>
+                  <td><span className={participant.drew ? "status-pill opened" : "status-pill"}>{participant.drew ? "Opened" : "Pending"}</span></td>
                 </tr>
               ))}
             </tbody>
